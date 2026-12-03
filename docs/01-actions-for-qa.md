@@ -45,3 +45,7 @@ Local `npm run test:regression` pass chứng minh script ở môi trường đó
 2. Đổi branch filter khỏi main; lập danh sách PR nào sẽ không chạy.
 3. Đổi timezone 18:17 UTC sang giờ VN dự kiến và ghi trong runbook.
 4. Liệt kê permission cần nếu job chỉ chạy Node test; so với quyền write package/deploy.
+
+---
+
+[← 00 · Plan](00-plan.md) · [🏠 Trang chủ](../README.md) · [02 · Chiến lược phân tầng CI →](02-workflow-strategy.md)

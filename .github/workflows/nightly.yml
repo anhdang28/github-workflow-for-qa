@@ -4,19 +4,64 @@ on:
   schedule:
     - cron: '17 18 * * 1-5'
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Suite cần chạy (regression hoặc smoke)'
+        type: choice
+        default: regression
+        options:
+          - regression
+          - smoke
+      reason:
+        description: 'Lý do chạy tay (ví dụ: tái hiện bug QA-123)'
+        type: string
+        default: 'manual investigation'
 
 permissions:
   contents: read
 
 jobs:
   regression:
+    name: Nightly regression suite
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout exact revision
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run test:regression
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run selected suite with JUnit report
+        env:
+          SELECTED_SUITE: ${{ inputs.suite || 'regression' }}
+        run: |
+          if [ "$SELECTED_SUITE" = "smoke" ]; then
+            npm run test:smoke:report
+          else
+            npm run test:regression:report
+          fi
+      - name: Upload nightly JUnit artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-nightly-report-${{ github.run_attempt }}
+          path: reports/*.xml
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Write nightly summary
+        if: ${{ !cancelled() }}
+        env:
+          SELECTED_SUITE: ${{ inputs.suite || 'regression' }}
+          DISPATCH_REASON: ${{ inputs.reason || 'scheduled nightly run' }}
+        run: |
+          {
+            echo "### Nightly QA regression"
+            echo "- Trigger: \`${{ github.event_name }}\`"
+            echo "- Suite: \`$SELECTED_SUITE\`"
+            echo "- Reason: $DISPATCH_REASON"
+            echo "- Commit: \`${{ github.sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

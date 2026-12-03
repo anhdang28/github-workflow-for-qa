@@ -2,6 +2,13 @@
 
 ## Phân tầng CI
 
+```mermaid
+flowchart TD
+    G1["Tầng 1 · Fast Feedback (mỗi PR · vài phút đầu)<br/>Lint · Typecheck · Unit · API Smoke"] --> G2["Tầng 2 · PR Regression Gate (trước merge)<br/>API Regression · Contract · Browser Smoke"]
+    G2 --> G3["Tầng 3 · Nightly / Dispatch (hằng đêm)<br/>Full E2E · Multi-browser Matrix · Dữ liệu mở rộng"]
+    G3 --> G4["Tầng 4 · Release Gate (trước deploy)<br/>P0/P1 Critical Flows · Health & Env Check"]
+```
+
 | Gate | Thời gian mục tiêu (team tự đo) | Chạy khi | Nội dung |
 | --- | --- | --- | --- |
 | Fast feedback | phút đầu | mỗi PR | lint, unit, API smoke |
@@ -38,3 +45,7 @@ Dùng khi nhiều repo lặp cùng policy CI và có owner duy trì template. Kh
 ## Exercise
 
 Đội QA có 900 test UI, PR chạy 28 phút, 12% test fail ngẫu nhiên. Trước khi thêm shard, đo: runtime theo spec, failure reason, shared data, retry-pass rate. Viết quyết định gồm gate PR, nightly, shard strategy, owner flaky và cách theo dõi 2 tuần. Không ghi con số hiệu quả trước khi đo.
+
+---
+
+[← 01 · Actions cho QA](01-actions-for-qa.md) · [🏠 Trang chủ](../README.md) · [03 · Secrets & Bảo mật →](03-security-and-secrets.md)

@@ -7,7 +7,7 @@ const catalog = [
   { id: 'notebook', price: 45000, stock: 8 },
 ];
 
-test('REGRESSION: kiểm boundary quantity và SKU', () => {
+test('REG-01: kiểm boundary quantity và SKU', () => {
   assert.equal(calculateOrderTotal([{ productId: 'bottle', quantity: 1 }], catalog), 120000);
   assert.equal(calculateOrderTotal([{ productId: 'bottle', quantity: 5 }], catalog), 600000);
   assert.throws(() => calculateOrderTotal([{ productId: 'bottle', quantity: 0 }], catalog), RangeError);
@@ -16,8 +16,22 @@ test('REGRESSION: kiểm boundary quantity và SKU', () => {
   assert.throws(() => calculateOrderTotal([{ productId: 'missing', quantity: 1 }], catalog), /Không tìm thấy SKU/);
 });
 
-test('REGRESSION: không cộng hai dòng trùng SKU ngoài ý muốn', () => {
+test('REG-02: không cộng hai dòng trùng SKU ngoài ý muốn', () => {
   assert.throws(() => calculateOrderTotal([
     { productId: 'bottle', quantity: 1 }, { productId: 'bottle', quantity: 1 },
   ], catalog), /SKU trùng/);
+});
+
+test('REG-03: giỏ rỗng, sai kiểu mảng, số âm hoặc số thập phân bị từ chối', () => {
+  assert.throws(() => calculateOrderTotal([], catalog), TypeError);
+  assert.throws(() => calculateOrderTotal(null, catalog), TypeError);
+  assert.throws(() => calculateOrderTotal([{ productId: 'bottle', quantity: -1 }], catalog), RangeError);
+  assert.throws(() => calculateOrderTotal([{ productId: 'bottle', quantity: 1.5 }], catalog), RangeError);
+});
+
+test('REG-04: giá giả trong item payload bị bỏ qua, tính theo giá catalog', () => {
+  assert.equal(
+    calculateOrderTotal([{ productId: 'bottle', quantity: 2, price: 1 }], catalog),
+    240000,
+  );
 });

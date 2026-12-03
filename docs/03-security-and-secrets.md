@@ -6,6 +6,15 @@ Workflow chạy code từ PR. Log có thể in environment; artifact có thể c
 
 ## Checklist permission
 
+```yaml
+# ĐÚNG — Least privilege ở cấp workflow, chỉ cấp quyền tối thiểu từng job cần
+permissions:
+  contents: read
+
+# TRÁNH — Quyền mặc định quá rộng hoặc write-all trên job chạy untrusted PR code
+# permissions: write-all
+```
+
 - Đặt `permissions` tối thiểu ở workflow/job; chỉ cấp `write` khi lệnh thật sự cần.
 - Không dùng PAT cá nhân để thay `GITHUB_TOKEN` nếu token theo job đủ quyền.
 - Tách job test untrusted code khỏi job dùng credential deploy/publish.
@@ -41,3 +50,7 @@ Playwright trace có thể chứa URL, request/response, DOM và screenshot. Tr�
 4. Nếu job chỉ đọc source và test, đề xuất permissions tối thiểu, rồi kiểm hành động thực tế có cần quyền khác không.
 
 Nguồn: [GitHub Actions security hardening](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions), [Using secrets](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions), [Events that trigger workflows](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows).
+
+---
+
+[← 02 · Chiến lược phân tầng CI](02-workflow-strategy.md) · [🏠 Trang chủ](../README.md) · [04 · Artifacts & Evidence →](04-artifacts-and-evidence.md)

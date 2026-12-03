@@ -35,3 +35,7 @@
 ## Chấm điểm tự review
 
 Mỗi nhóm (trigger, reproducibility, security, evidence, vận hành) 0–2 điểm. 9–10: sẵn sàng peer review; 6–8: cần sửa gap cụ thể; 0–5: thiết kế lại gate/security. Khung này giúp review workflow, không đánh giá năng lực người viết.
+
+---
+
+[← 07 · Casebook](07-casebook.md) · [🏠 Trang chủ](../README.md) · [Xem Verification Log →](verification.md)
