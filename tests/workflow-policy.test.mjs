@@ -16,7 +16,7 @@ test('WF-01: cả hai workflow áp dụng least-privilege permissions (contents:
 test('WF-02: mọi job đều có timeout-minutes và không dùng pull_request_target nguy hiểm', () => {
   assert.doesNotMatch(qaCi, /\bpull_request_target\b/);
   assert.doesNotMatch(nightly, /\bpull_request_target\b/);
-  assert.equal((qaCi.match(/timeout-minutes:\s*\d+/g) || []).length, 2, 'qa-ci.yml phải đặt timeout cho cả 2 job');
+  assert.equal((qaCi.match(/timeout-minutes:\s*\d+/g) || []).length, 3, 'qa-ci.yml phải đặt timeout cho cả 3 job (smoke, regression, docker-env-check)');
   assert.equal((nightly.match(/timeout-minutes:\s*\d+/g) || []).length, 1, 'nightly.yml phải đặt timeout cho job nightly');
 });
 
@@ -36,4 +36,23 @@ test('WF-04: inputs của workflow_dispatch đi qua env, không nội suy trực
     assert.doesNotMatch(block, /\$\{\{\s*inputs\./, 'Không nội suy ${{ inputs.* }} trực tiếp trong shell run:');
   }
   assert.match(nightly, /DISPATCH_REASON:\s*\$\{\{\s*inputs\.reason/);
+});
+
+test('WF-05: docker-env-check phụ thuộc smoke, validate compose config và luôn dọn container sạch sẽ', () => {
+  assert.match(qaCi, /docker-env-check:[\s\S]*?needs:\s*smoke/, 'docker-env-check phải phụ thuộc smoke');
+  assert.match(
+    qaCi,
+    /docker-env-check:[\s\S]*?docker compose -f docker-compose\.test\.yml config --quiet/,
+    'docker-env-check phải validate cú pháp docker-compose.test.yml trước khi chạy',
+  );
+  assert.match(
+    qaCi,
+    /docker-env-check:[\s\S]*?docker compose -f docker-compose\.test\.yml up --build --abort-on-container-exit --exit-code-from qa-runner/,
+    'docker-env-check phải chạy stack bằng --abort-on-container-exit và --exit-code-from qa-runner',
+  );
+  assert.match(
+    qaCi,
+    /docker-env-check:[\s\S]*?if:\s*\$\{\{\s*always\(\)\s*\}\}[\s\S]*?docker compose -f docker-compose\.test\.yml down -v/,
+    'docker-env-check phải luôn dọn container và volume bằng down -v (if: always())',
+  );
 });

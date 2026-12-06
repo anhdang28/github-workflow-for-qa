@@ -1,0 +1,44 @@
+services:
+  wallet-mock:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    command: ["node", "src/wallet-mock-server.mjs"]
+    environment:
+      PORT: "4010"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4010/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    networks:
+      - qa-isolated-net
+
+  qa-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    depends_on:
+      wallet-mock:
+        condition: service_healthy
+    environment:
+      WALLET_MOCK_URL: "http://wallet-mock:4010"
+    command: ["npm", "run", "test:regression"]
+    networks:
+      - qa-isolated-net
+
+networks:
+  qa-isolated-net:
+    driver: bridge

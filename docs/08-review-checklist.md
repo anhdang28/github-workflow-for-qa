@@ -38,4 +38,4 @@ Mỗi nhóm (trigger, reproducibility, security, evidence, vận hành) 0–2 đ
 
 ---
 
-[← 07 · Casebook](07-casebook.md) · [🏠 Trang chủ](../README.md) · [Xem Verification Log →](verification.md)
+[← 07 · Casebook](07-casebook.md) · [🏠 Trang chủ](../README.md) · [09 · Môi trường Test Cô lập →](09-isolated-test-environments.md)

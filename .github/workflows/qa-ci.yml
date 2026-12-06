@@ -84,3 +84,30 @@ jobs:
             echo "- Ref: \`${{ github.ref }}\`"
             echo "- Artifact: \`qa-regression-report-${{ github.run_attempt }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  docker-env-check:
+    name: Isolated Docker env check
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v4
+      - name: Validate Docker Compose config
+        run: docker compose -f docker-compose.test.yml config --quiet
+      - name: Run isolated Docker Compose test stack
+        run: docker compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from qa-runner
+      - name: Tear down ephemeral containers and volumes
+        if: ${{ always() }}
+        run: docker compose -f docker-compose.test.yml down -v
+      - name: Write isolated Docker env summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "### Isolated Docker env check"
+            echo "- Event: \`${{ github.event_name }}\`"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Ref: \`${{ github.ref }}\`"
+            echo "- Compose file: \`docker-compose.test.yml\`"
+            echo "- Network: \`qa-isolated-net\` (ephemeral, torn down via \`down -v\`)"
+          } >> "$GITHUB_STEP_SUMMARY"

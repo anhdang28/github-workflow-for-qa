@@ -1,0 +1,18 @@
+FROM node:22-alpine
+
+WORKDIR /app
+
+COPY --chown=node:node package*.json ./
+RUN npm ci
+
+COPY --chown=node:node src ./src
+COPY --chown=node:node tests ./tests
+COPY --chown=node:node .github ./.github
+COPY --chown=node:node Dockerfile.test docker-compose.test.yml ./
+
+USER node
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 4010) + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+
+CMD ["npm", "run", "test:regression"]
